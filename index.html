@@ -53,7 +53,7 @@
     }
     var f = document.createElement('iframe');
     f.title = 'HG Men tracker';
-    f.src = TRACKER + '?k=' + encodeURIComponent(key) + (/[?&]open=notes/.test(location.search) ? '&v=notes' : '');
+    f.src = TRACKER + '?k=' + encodeURIComponent(key) + (/[?&]open=wall/.test(location.search) ? '&v=wall' : /[?&]open=notes/.test(location.search) ? '&v=notes' : '');
     document.body.appendChild(f);
     if (!canPush) {
       note('For notifications: tap Share, Add to Home Screen, then open the new icon.');
