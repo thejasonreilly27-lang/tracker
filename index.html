@@ -52,7 +52,7 @@
     }
     var f = document.createElement('iframe');
     f.title = 'Accountability tracker';
-    f.src = TRACKER + '?k=' + encodeURIComponent(key);
+    f.src = TRACKER + '?k=' + encodeURIComponent(key) + (/[?&]open=notes/.test(location.search) ? '&v=notes' : '');
     document.body.appendChild(f);
     if (!canPush) {
       note('For notifications: tap Share, Add to Home Screen, then open the new icon.');
