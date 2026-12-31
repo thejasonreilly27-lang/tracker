@@ -6,8 +6,8 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0c1c30">
 <meta name="color-scheme" content="dark">
-<meta name="apple-mobile-web-app-title" content="Accountability">
-<title>Accountability</title>
+<meta name="apple-mobile-web-app-title" content="HG Men">
+<title>HG Men</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="apple-touch-icon.png">
@@ -52,7 +52,7 @@
       return;
     }
     var f = document.createElement('iframe');
-    f.title = 'Accountability tracker';
+    f.title = 'HG Men tracker';
     f.src = TRACKER + '?k=' + encodeURIComponent(key) + (/[?&]open=notes/.test(location.search) ? '&v=notes' : '');
     document.body.appendChild(f);
     if (!canPush) {
