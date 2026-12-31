@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-title" content="Accountability">
+<title>Accountability</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="apple-touch-icon.png">
+<style>
+  html,body{margin:0;height:100%;background:#f4f2ee;font:17px/1.4 -apple-system,system-ui,Roboto,sans-serif;color:#1e2430}
+  iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
+  p{padding:40px 24px;text-align:center}
+  @media (prefers-color-scheme:dark){html,body{background:#14171d;color:#eef0f4}}
+</style>
+</head>
+<body>
+<script>
+  // The personal key stays after the #, so it is never sent to this page's host.
+  var TRACKER = 'https://script.google.com/macros/s/AKfycbzSVMV3VSfXIp97Wp7n-JCEVBZAxrTvObq6UN7Vt-tzcCEM_WRtpBWlKOj-HhRxiCDi/exec';
+  function open_() {
+    var key = location.hash.slice(1);
+    document.body.textContent = '';
+    if (!key) {
+      var p = document.createElement('p');
+      p.textContent = 'Open this from the personal link in your email.';
+      document.body.appendChild(p);
+      return;
+    }
+    var f = document.createElement('iframe');
+    f.title = 'Accountability tracker';
+    f.src = TRACKER + '?k=' + encodeURIComponent(key);
+    document.body.appendChild(f);
+  }
+  window.onhashchange = open_;
+  open_();
+</script>
+</body>
+</html>
