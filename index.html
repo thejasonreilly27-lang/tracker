@@ -70,6 +70,13 @@
     setTimeout(function () { s.remove(); }, 400);
   }
   window.addEventListener('message', function (e) { if (e.data === 'hg-ready') gone(); });
+  // remember that this device was proven, so the emailed code is asked for only once
+  window.addEventListener('message', function (e) {
+    if (!/^https:\/\/([a-z0-9-]+\.)*(googleusercontent|google)\.com$/.test(e.origin)) return;
+    var d = e.data && e.data.hgDevice;
+    if (/^[0-9a-f]{64}$/.test(d)) { try { localStorage.setItem('d', d); } catch (err) {} }
+  });
+  function device() { try { return localStorage.getItem('d') || ''; } catch (e) { return ''; } }
   function open_() {
     var key = location.hash.slice(1);
     // a tapped notification opens this page without the key
@@ -83,7 +90,7 @@
     }
     var f = document.createElement('iframe');
     f.title = 'HG Men tracker';
-    f.src = TRACKER + '?k=' + encodeURIComponent(key) + (/[?&]open=wall/.test(location.search) ? '&v=wall' : /[?&]open=notes/.test(location.search) ? '&v=notes' : '');
+    f.src = TRACKER + '?k=' + encodeURIComponent(key) + (device() ? '&d=' + device() : '') + (/[?&]open=wall/.test(location.search) ? '&v=wall' : /[?&]open=notes/.test(location.search) ? '&v=notes' : '');
     document.body.appendChild(f);
     splash();
     if (!canPush) {
