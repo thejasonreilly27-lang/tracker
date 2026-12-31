@@ -6,11 +6,15 @@
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-title" content="Accountability">
 <title>Accountability</title>
+<link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="apple-touch-icon.png">
 <style>
-  html,body{margin:0;height:100%;background:#f4f2ee;font:17px/1.4 -apple-system,system-ui,Roboto,sans-serif;color:#1e2430}
-  iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
+  html,body{margin:0;height:100%;display:flex;flex-direction:column;background:#f4f2ee;font:17px/1.4 -apple-system,system-ui,Roboto,sans-serif;color:#1e2430}
+  iframe{flex:1;width:100%;border:0}
+  #bar{padding:calc(8px + env(safe-area-inset-top)) 12px 8px;text-align:center;font-size:15px}
+  #bar button{font:inherit;font-weight:600;width:100%;padding:11px;border:0;border-radius:10px;background:#2f6f4f;color:#fff}
+  [hidden]{display:none!important}
   p{padding:40px 24px;text-align:center}
   @media (prefers-color-scheme:dark){html,body{background:#14171d;color:#eef0f4}}
 </style>
@@ -19,9 +23,27 @@
 <script>
   // The personal key stays after the #, so it is never sent to this page's host.
   var TRACKER = 'https://script.google.com/macros/s/AKfycbzSVMV3VSfXIp97Wp7n-JCEVBZAxrTvObq6UN7Vt-tzcCEM_WRtpBWlKOj-HhRxiCDi/exec';
+  var APP_ID = '0c684e4e-a1bf-483f-ae27-8fa434ed41a8';
+  var ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  var installed = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  // An iPhone only allows notifications from the home screen app
+  var canPush = !ios || installed;
+  function stored(value) {
+    try {
+      if (value) localStorage.setItem('k', value);
+      return localStorage.getItem('k') || '';
+    } catch (e) { return ''; }
+  }
+  function note(text) {
+    var bar = document.getElementById('bar');
+    bar.textContent = text;
+    bar.hidden = false;
+  }
   function open_() {
     var key = location.hash.slice(1);
-    document.body.textContent = '';
+    // a tapped notification opens this page without the key
+    if (key) stored(key); else key = stored();
+    document.body.innerHTML = '<div id="bar" hidden></div>';
     if (!key) {
       var p = document.createElement('p');
       p.textContent = 'Open this from the personal link in your email.';
@@ -32,6 +54,51 @@
     f.title = 'Accountability tracker';
     f.src = TRACKER + '?k=' + encodeURIComponent(key);
     document.body.appendChild(f);
+    if (!canPush) {
+      note('For notifications: tap Share, Add to Home Screen, then open the new icon.');
+      return;
+    }
+    // take the key out of the address before the notification service loads
+    if (location.hash && stored() === key) history.replaceState(null, '', location.pathname);
+    if (!location.hash) startPush(key);
+  }
+  var started = false;
+  function startPush(key) {
+    if (started || !('Notification' in window) || !window.crypto.subtle) return;
+    started = true;
+    // the service only ever sees a fingerprint of the key
+    crypto.subtle.digest('SHA-256', new TextEncoder().encode(key)).then(function (buf) {
+      var id = Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+      window.OneSignalDeferred = window.OneSignalDeferred || [];
+      window.OneSignalDeferred.push(function (OneSignal) {
+        return OneSignal.init({
+          appId: APP_ID,
+          serviceWorkerPath: 'tracker/OneSignalSDKWorker.js',
+          serviceWorkerParam: { scope: '/tracker/' }
+        }).then(function () { return OneSignal.login(id); }).then(function () {
+          function offer() {
+            var bar = document.getElementById('bar');
+            if (OneSignal.User.PushSubscription.optedIn) { bar.hidden = true; return; }
+            bar.textContent = '';
+            var b = document.createElement('button');
+            b.textContent = 'Turn on notifications';
+            b.onclick = function () {
+              OneSignal.User.PushSubscription.optIn().then(function () {
+                if (Notification.permission === 'denied') note('Notifications are blocked. Allow them in your phone settings.');
+              });
+            };
+            bar.appendChild(b);
+            bar.hidden = false;
+          }
+          OneSignal.User.PushSubscription.addEventListener('change', offer);
+          offer();
+        });
+      });
+      var sdk = document.createElement('script');
+      sdk.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';
+      sdk.defer = true;
+      document.head.appendChild(sdk);
+    });
   }
   window.onhashchange = open_;
   open_();
